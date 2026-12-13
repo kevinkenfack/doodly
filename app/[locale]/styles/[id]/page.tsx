@@ -15,7 +15,7 @@ export default async function Style({
     <Details
       id={id}
       initial={
-        typeof seed === "string" && seed.trim() ? seed.slice(0, 128) : "Nora"
+        typeof seed === "string" && seed.trim() ? seed.slice(0, 128) : "Kevin Kenfack"
       }
     />
   );

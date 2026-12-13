@@ -182,7 +182,7 @@ export default function Playground({
   const [warning, warn] = useState(error);
   const [draft, setDraft] = useState(initial);
   const [format, setFormat] = useState<Format>(initialFormat);
-  const options = { ...draft, seed: draft.seed.trim() || "Nora" };
+  const options = { ...draft, seed: draft.seed.trim() || "Kevin Kenfack" };
   const {
     style,
     shape = "circle",

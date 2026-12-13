@@ -11,8 +11,8 @@ import css from "./styles.module.css";
 export default function Styles() {
   const t = useTranslations("stylesPage");
   const common = useTranslations("common");
-  const [name, setName] = useState("Nora");
-  const seed = name.trim() || "Nora";
+  const [name, setName] = useState("Kevin Kenfack");
+  const seed = name.trim() || "Kevin Kenfack";
   const index = examples.indexOf(seed);
   const left =
     index < 0
