@@ -8,14 +8,18 @@ const title = "Doodly — Open Source Avatar Generator & API";
 const description =
   "Generate consistent avatars from a name or ID. Explore styles, use the HTTP API, install the JavaScript library or connect your MCP client.";
 
+const deploymentHost =
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+
 export const metadata: Metadata = {
   title,
   description,
-  metadataBase: new URL("https://doodly-nine.vercel.app"),
+  metadataBase: new URL(
+    deploymentHost ? `https://${deploymentHost}` : "http://localhost:3000",
+  ),
   openGraph: {
     title,
     description,
-    url: "https://doodly-nine.vercel.app",
     siteName: "Doodly",
     images: [
       {
