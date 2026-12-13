@@ -1,6 +1,13 @@
 import Welcome from "@/components/welcome";
 
-export const metadata = { title: "Gallery · Doodly" };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  return { title: `${locale === "fr" ? "Galerie" : "Gallery"} · Doodly` };
+}
 export default async function Page({
   searchParams,
 }: {

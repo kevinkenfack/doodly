@@ -8,6 +8,20 @@
 * {
   box-sizing: border-box;
 }
+.locale-toggle,
+.hero-locale {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.hero-locale { margin-inline-end: 8px; }
 html {
   color: var(--ink);
   background: #fff;

@@ -18,7 +18,8 @@ import {
   Search,
   X,
 } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import {
   avatarPath,
   createAvatar,
@@ -49,6 +50,8 @@ export default function Welcome({
   initialName?: string;
 }) {
   const origin = useOrigin();
+  const t = useTranslations("gallery");
+  const common = useTranslations("common");
   const [active, setActive] = useState("folk");
   const [amount, amountTo] = useState(130);
   const [roll, rollTo] = useState(0);
@@ -101,17 +104,17 @@ export default function Welcome({
     <div className="wall-search">
       <Search size={17} />
       <input
-        placeholder="Type your name…"
+        placeholder={common("seed")}
         value={name}
         maxLength={120}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.nativeEvent.isComposing) choose(0);
         }}
-        aria-label="Type your name"
+        aria-label={common("seedPlaceholder")}
       />
       {name && (
-        <button aria-label="Clear name" onClick={() => setName("")}>
+        <button aria-label={t("clearName")} onClick={() => setName("")}>
           <X />
         </button>
       )}
@@ -120,7 +123,7 @@ export default function Welcome({
   return (
     <Site settings={items[0]} gallery>
       <div className="filterbar">
-        <h1 className="gallery-title">Gallery</h1>
+        <h1 className="gallery-title">{common("gallery")}</h1>
         <div
           className={
             "strip-holder" +
@@ -131,7 +134,7 @@ export default function Welcome({
           {ends[0] && (
             <button
               className="slide left"
-              aria-label="Previous styles"
+              aria-label={t("previousStyles")}
               onClick={() =>
                 strip.current?.scrollBy({ left: -380, behavior: "smooth" })
               }
@@ -153,14 +156,14 @@ export default function Welcome({
                   });
                 }}
               >
-                {id === "all" ? "All" : getStyle(id).name}
+                {id === "all" ? t("all") : getStyle(id).name}
               </button>
             ))}
           </div>
           {ends[1] && (
             <button
               className="slide right-slide"
-              aria-label="More styles"
+              aria-label={t("moreStyles")}
               onClick={() =>
                 strip.current?.scrollBy({ left: 380, behavior: "smooth" })
               }
@@ -172,16 +175,16 @@ export default function Welcome({
         {seedField}
         <div className="gallery-actions">
           <button
-            title="Shuffle avatars"
-            aria-label="Shuffle avatars"
+            title={t("shuffleAvatars")}
+            aria-label={t("shuffleAvatars")}
             onClick={shuffle}
           >
             <Shuffle />
-            <span>Shuffle</span>
+            <span>{t("shuffle")}</span>
           </button>
           <button
-            title={compact ? "Larger avatars" : "Smaller avatars"}
-            aria-label="Change grid size"
+            title={compact ? t("largerAvatars") : t("smallerAvatars")}
+            aria-label={t("changeGridSize")}
             onClick={() => resize(!compact)}
           >
             {compact ? <Grid2X2 /> : <Grid3X3 />}
@@ -190,7 +193,7 @@ export default function Welcome({
       </div>
       <div
         className={"wall" + (compact ? "" : " roomy")}
-        aria-label="Avatar variations"
+        aria-label={t("variations")}
       >
         {items.map((options, i) => (
           <button
@@ -198,7 +201,7 @@ export default function Welcome({
             key={i}
             title={getStyle(options.style).name + " · " + options.seed}
             aria-label={
-              "Preview " + getStyle(options.style).name + " for " + options.seed
+              t("preview", { style: getStyle(options.style).name, name: options.seed })
             }
             onClick={() => choose(i)}
           >
@@ -215,7 +218,7 @@ export default function Welcome({
             className="act secondary"
             onClick={() => amountTo(amount + 104)}
           >
-            Show more avatars
+            {t("showMore")}
           </button>
         </div>
       }
@@ -243,8 +246,8 @@ export default function Welcome({
           </div>
           <p>{current.seed}</p>
           <div className="light-actions">
-            <CopyButton value={createAvatar(current)} label="Copy SVG" />
-            <CopyButton value={origin + avatarPath(current)} label="Copy URL" />
+            <CopyButton value={createAvatar(current)} label={t("copySvg")} />
+            <CopyButton value={origin + avatarPath(current)} label={common("copyUrl")} />
             <a
               className="act secondary"
               download

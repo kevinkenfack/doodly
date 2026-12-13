@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { ArrowUp, ArrowUpRight, Search } from "lucide-react";
 import { avatarPath, playPath, type Shape } from "@/lib/generate";
@@ -48,32 +49,52 @@ const people = [
 ];
 type Person = (typeof people)[number];
 const online = people.filter((person) => person.online);
-const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const conversation = [
+const englishDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const frenchDays = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+type ChatMessage = {
+  who: Person;
+  text: string;
+  textKey?: "messageOne" | "messageTwo" | "messageThree";
+  time: string;
+};
+const conversation: ChatMessage[] = [
   {
     who: people[0],
     text: "New onboarding screens are ready for review.",
+    textKey: "messageOne",
     time: "9:41",
   },
   {
     who: people[1],
     text: "I like the new portraits. Can we use them in chat too?",
+    textKey: "messageTwo",
     time: "9:43",
   },
   {
     who: people[3],
     text: "Yes! I’ll add them to the team page.",
+    textKey: "messageThree",
     time: "9:46",
   },
 ];
 
-function Activity({ week }: { week: number[] }) {
+function Activity({
+  week,
+  days,
+  commits,
+  thisWeek,
+}: {
+  week: number[];
+  days: string[];
+  commits: string;
+  thisWeek: string;
+}) {
   const peak = Math.max(...week);
   return (
     <figure className={css.activity}>
       <figcaption>
-        {week.reduce((total, n) => total + n, 0)} commits
-        <small>This week</small>
+        {week.reduce((total, n) => total + n, 0)} {commits}
+        <small>{thisWeek}</small>
       </figcaption>
       <div className={css.bars}>
         {week.map((count, i) => (
@@ -103,6 +124,7 @@ type TeamProps = {
 };
 
 function Team({ person, choose, style, shape }: TeamProps) {
+  const t = useTranslations("showcase");
   const [query, setQuery] = useState("");
   const filter = query.trim().replace(/^@/, "").toLowerCase();
   const matches = people.filter((p) => p.name.toLowerCase().includes(filter));
@@ -111,17 +133,17 @@ function Team({ person, choose, style, shape }: TeamProps) {
     setQuery("");
   }
   return (
-    <section className={css.team} aria-label="Team members">
+    <section className={css.team} aria-label={t("teamMembers")}>
       <div className={css.heading}>
-        <h2>Team</h2>
-        <span>{online.length} online</span>
+        <h2>{t("team")}</h2>
+        <span>{online.length} {t("online")}</span>
       </div>
       <label className={css.search}>
         <Search size={16} />
         <input
           type="search"
-          placeholder="Find a teammate"
-          aria-label="Find a teammate"
+          placeholder={t("findTeammate")}
+          aria-label={t("findTeammate")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -143,7 +165,7 @@ function Team({ person, choose, style, shape }: TeamProps) {
                 className={css.person}
                 aria-pressed={person === p}
                 aria-label={
-                  p.name + ", " + p.role + (p.online ? ", online" : ", away")
+                  p.name + ", " + t(p.role === "Design lead" ? "roleDesign" : p.role === "Engineer" ? "roleEngineer" : p.role === "Product" ? "roleProduct" : p.role === "Research" ? "roleResearch" : "roleSupport") + (p.online ? ", " + t("onlineStatus") : ", " + t("awayStatus"))
                 }
                 data-shape={shape}
                 title={p.name}
@@ -156,7 +178,7 @@ function Team({ person, choose, style, shape }: TeamProps) {
                 </span>
                 <span className={css.identity}>
                   {p.name}
-                  <small>{p.role}</small>
+                  <small>{t(p.role === "Design lead" ? "roleDesign" : p.role === "Engineer" ? "roleEngineer" : p.role === "Product" ? "roleProduct" : p.role === "Research" ? "roleResearch" : "roleSupport")}</small>
                 </span>
               </button>
             </li>
@@ -164,7 +186,7 @@ function Team({ person, choose, style, shape }: TeamProps) {
         </ul>
       ) : (
         <p className={css.none} role="status">
-          No teammates found.
+          {t("noTeammates")}
         </p>
       )}
     </section>
@@ -172,18 +194,19 @@ function Team({ person, choose, style, shape }: TeamProps) {
 }
 
 function Chat({ person, choose, style, shape }: TeamProps) {
+  const t = useTranslations("showcase");
   const [messages, setMessages] = useState(conversation);
   const [draft, setDraft] = useState("");
   const log = useRef<HTMLUListElement>(null);
   const firstName = person.name.split(" ")[0];
   return (
-    <section className={css.chat} aria-label="Example team chat">
+    <section className={css.chat} aria-label={t("exampleChat")}>
       <div className={css.heading}>
-        <h2>Team chat</h2>
+        <h2>{t("teamChat")}</h2>
         <div
           className={css.stack}
           data-shape={shape}
-          title={online.map((p) => p.name).join(", ") + " online"}
+          title={online.map((p) => p.name).join(", ") + " · " + t("online")}
         >
           {online.map((p) => (
             <Graphic
@@ -193,13 +216,13 @@ function Chat({ person, choose, style, shape }: TeamProps) {
           ))}
         </div>
       </div>
-      <ul className={css.messages} role="log" ref={log} aria-label="Messages">
-        {messages.map(({ who, text, time }, i) => (
+      <ul className={css.messages} role="log" ref={log} aria-label={t("messages")}>
+        {messages.map(({ who, text, textKey, time }, i) => (
           <li key={i} className={who === person ? css.mine : undefined}>
             <button
               type="button"
               onClick={() => choose(who)}
-              aria-label={"View " + who.name}
+              aria-label={t("viewPerson", { name: who.name })}
             >
               <Graphic
                 options={{ style, shape, seed: who.name, motion: false }}
@@ -210,7 +233,7 @@ function Chat({ person, choose, style, shape }: TeamProps) {
                 {who.name}
                 <small>{time}</small>
               </div>
-              <p>{text}</p>
+              <p>{textKey ? t(textKey) : text}</p>
             </div>
           </li>
         ))}
@@ -233,13 +256,13 @@ function Chat({ person, choose, style, shape }: TeamProps) {
       >
         <Graphic options={{ style, shape, seed: person.name, motion: false }} />
         <input
-          aria-label={"Reply as " + person.name}
-          placeholder={"Reply as " + firstName}
+          aria-label={t("replyAs", { name: person.name })}
+          placeholder={t("replyAs", { name: firstName })}
           value={draft}
           maxLength={500}
           onChange={(e) => setDraft(e.target.value)}
         />
-        <button type="submit" aria-label="Send" disabled={!draft.trim()}>
+        <button type="submit" aria-label={t("send")} disabled={!draft.trim()}>
           <ArrowUp size={17} />
         </button>
       </form>
@@ -248,6 +271,8 @@ function Chat({ person, choose, style, shape }: TeamProps) {
 }
 
 export default function Showcase() {
+  const t = useTranslations("showcase");
+  const locale = useLocale();
   const [person, choose] = useState(people[0]);
   const [style, setStyle] = useState("folk");
   const [shape, setShape] = useState<Shape>("circle");
@@ -262,8 +287,8 @@ export default function Showcase() {
       <div className="wide page-body">
         <div className="page-top">
           <div className={css.title}>
-            <h1>Showcase</h1>
-            <p>Pick a teammate to see their avatar across the app.</p>
+            <h1>{t("title")}</h1>
+            <p>{t("subtitle")}</p>
           </div>
           <div className="avatar-toolbar">
             <StyleSwitch options={options} onChange={setStyle} />
@@ -272,7 +297,7 @@ export default function Showcase() {
         </div>
         <div className={css.example}>
           <Team {...team} />
-          <section className={css.profile} aria-label="Profile">
+          <section className={css.profile} aria-label={t("profile")}>
             <div className={css.portrait}>
               <Graphic
                 key={person.name}
@@ -281,14 +306,14 @@ export default function Showcase() {
               />
             </div>
             <h2 aria-live="polite">{person.name}</h2>
-            <p>{person.role}</p>
+            <p>{t(person.role === "Design lead" ? "roleDesign" : person.role === "Engineer" ? "roleEngineer" : person.role === "Product" ? "roleProduct" : person.role === "Research" ? "roleResearch" : "roleSupport")}</p>
             <div className={css.actions}>
-              <CopyButton value={code} label="Copy HTML" />
+              <CopyButton value={code} label={t("copyHtml")} />
               <Link className="act primary" href={playPath(options)}>
-                Customize <ArrowUpRight size={15} />
+                {t("customize")} <ArrowUpRight size={15} />
               </Link>
             </div>
-            <Activity week={person.week} />
+            <Activity week={person.week} days={locale === "fr" ? frenchDays : englishDays} commits={t("commits")} thisWeek={t("thisWeek")} />
           </section>
           <Chat {...team} />
         </div>

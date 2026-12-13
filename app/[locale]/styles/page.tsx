@@ -1,20 +1,16 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { playPath, styles } from "@/lib/generate";
 import { Graphic, Seed, Site, examples } from "@/components/site";
 import css from "./styles.module.css";
 
-const features = {
-  hair: "hairstyles",
-  glasses: "eyewear options",
-  mouth: "expressions",
-  extra: "extras",
-};
-
 export default function Styles() {
+  const t = useTranslations("stylesPage");
+  const common = useTranslations("common");
   const [name, setName] = useState("Nora");
   const seed = name.trim() || "Nora";
   const index = examples.indexOf(seed);
@@ -30,8 +26,8 @@ export default function Styles() {
       <div className="wide page-body">
         <div className="page-top">
           <div>
-            <h1>Avatar styles</h1>
-            <p>Try the same name in color and ink.</p>
+            <h1>{t("title")}</h1>
+            <p>{t("subtitle")}</p>
           </div>
           <div className={css.seed}>
             <Seed value={name} set={setName} />
@@ -50,7 +46,7 @@ export default function Styles() {
               <button
                 type="button"
                 onClick={() => setName(other)}
-                aria-label={"Compare " + other + " in both styles"}
+                aria-label={t("compare", { name: other })}
                 title={other}
               >
                 <Graphic options={{ ...options, seed: other, motion: false }} />
@@ -63,7 +59,7 @@ export default function Styles() {
                   <Link
                     href={details}
                     aria-label={
-                      "Explore " + style.name + " variations for " + seed
+                      t("explore", { style: style.name, name: seed })
                     }
                   >
                     <Graphic
@@ -82,16 +78,16 @@ export default function Styles() {
                     </h2>
                     <p>
                       {style.id === "folk"
-                        ? "Full-color portraits."
-                        : "Black ink on colored paper."}
+                        ? t("folkDescription")
+                        : t("inkDescription")}
                     </p>
                   </div>
                   <Link
                     className={"act secondary " + css.edit}
                     href={playPath(options)}
-                    aria-label={"Open " + style.name + " in Playground"}
+                    aria-label={t("open", { style: style.name })}
                   >
-                    Playground <ArrowUpRight size={15} />
+                    {common("playground")} <ArrowUpRight size={15} />
                   </Link>
                 </div>
               </article>
@@ -99,13 +95,13 @@ export default function Styles() {
           })}
         </div>
         <div className={css.traits}>
-          {Object.entries(features).map(([key, label]) => (
+          {Object.entries(styles[0].options).map(([key, values]) => (
             <span key={key}>
-              <strong>{styles[0].options[key].length}</strong> {label}
+              <strong>{values.length}</strong> {t(`features.${key}`)}
             </span>
           ))}
           <a href="/license.txt">
-            MIT license <ArrowUpRight size={14} />
+            {t("license")} <ArrowUpRight size={14} />
           </a>
         </div>
       </div>

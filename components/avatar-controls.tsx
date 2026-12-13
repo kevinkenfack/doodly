@@ -1,5 +1,6 @@
 import { shapes, styles, type Settings, type Shape } from "@/lib/generate";
 import { Graphic } from "./site";
+import { useTranslations } from "next-intl";
 
 export function StyleSwitch({
   options,
@@ -8,11 +9,12 @@ export function StyleSwitch({
   options: Settings;
   onChange: (value: string) => void;
 }) {
+  const t = useTranslations("common");
   return (
     <div
       className="choice-group style-switch"
       role="group"
-      aria-label="Avatar style"
+      aria-label={t("avatarStyle")}
     >
       {styles.map(({ id, name }) => (
         <button
@@ -43,14 +45,15 @@ export function ShapeSwitch({
   value: Shape;
   onChange: (value: Shape) => void;
 }) {
+  const t = useTranslations("common");
   return (
     <div
       className="choice-group shape-switch"
       role="group"
-      aria-label="Avatar shape"
+      aria-label={t("avatarShape")}
     >
       {shapes.map((shape) => {
-        const label = shape[0].toUpperCase() + shape.slice(1);
+        const label = t(shape);
         return (
           <button
             key={shape}

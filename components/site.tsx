@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
   Search,
@@ -28,13 +28,13 @@ import {
 
 import { examples } from "@/lib/gallery";
 export { examples };
-const links = [
-  ["Gallery", "/gallery"],
-  ["Showcase", "/showcase"],
-  ["Playground", "/playground"],
-  ["Styles", "/styles"],
-  ["Docs", "/docs"],
-];
+const linkKeys = [
+  ["gallery", "/gallery"],
+  ["showcase", "/showcase"],
+  ["playground", "/playground"],
+  ["styles", "/styles"],
+  ["docs", "/docs"],
+] as const;
 export function useOrigin() {
   const [origin, set] = useState("");
   useEffect(() => {
@@ -74,17 +74,18 @@ export function Seed({
   value: string;
   set: (value: string) => void;
 }) {
+  const t = useTranslations("common");
   function roll() {
     const choices = examples.filter((name) => name !== value);
     set(choices[Math.floor(Math.random() * choices.length)]);
   }
   return (
     <div className="seedline">
-      <label>
-        Seed
+        <label>
+        {t("seedLabel")}
         <input
           type="text"
-          placeholder="Enter a name or ID"
+          placeholder={t("seedPlaceholder")}
           spellCheck={false}
           autoComplete="off"
           maxLength={128}
@@ -98,8 +99,8 @@ export function Seed({
       <button
         type="button"
         onClick={roll}
-        aria-label="Random seed"
-        title="Random seed"
+        aria-label={t("randomSeed")}
+        title={t("randomSeed")}
       >
         <Dices />
       </button>
@@ -114,13 +115,14 @@ export function CopyButton({
   label?: string;
 }) {
   const [status, setStatus] = useState("");
+  const t = useTranslations("common");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
-      setStatus("Copied");
+      setStatus(t("copied"));
     } catch {
-      setStatus("Copy failed");
+      setStatus(t("copyFailed"));
     }
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setStatus(""), 1700);
@@ -129,10 +131,10 @@ export function CopyButton({
     <button
       className={label ? "act secondary" : "icon-copy"}
       onClick={copy}
-      aria-label={status || label || "Copy code"}
-      title={status || label || "Copy code"}
+      aria-label={status || label || t("copyCode")}
+      title={status || label || t("copyCode")}
     >
-      {status === "Copied" ? <Check /> : <Copy />}
+      {status === t("copied") ? <Check /> : <Copy />}
       {(label || status) && <span>{status || label}</span>}
     </button>
   );
@@ -149,6 +151,9 @@ export function Site({
   bare?: boolean;
 }) {
   const current = usePathname();
+  const locale = useLocale();
+  const t = useTranslations("common");
+  const links = linkKeys.map(([key, url]) => [t(key), url] as const);
   const origin = useOrigin();
   const [modal, setModal] = useState("");
   const [menu, setMenu] = useState(false);
@@ -186,7 +191,7 @@ export function Site({
       await navigator.clipboard.writeText(value);
       setToast(note);
     } catch {
-      setToast("Allow clipboard access to copy.");
+      setToast(t("allowClipboard"));
     }
     setTimeout(() => setToast(""), 2000);
   }
@@ -207,14 +212,14 @@ export function Site({
       {!bare && (
         <header>
           <div className="wide mast">
-            <Link href="/" className="brand" aria-label="Doodly home">
+            <Link href="/" className="brand" aria-label="Doodly">
               <span />
               Doodly
             </Link>
             <nav
               className={menu ? "opened" : ""}
               id="navigation"
-              aria-label="Main"
+              aria-label={t("mainNavigation")}
             >
               {links.map(([name, url]) => (
                 <Link
@@ -239,16 +244,25 @@ export function Site({
             </nav>
             <div className="mast-actions">
               <Stars compact />
+              <Link
+                className="locale-toggle"
+                href={current || "/"}
+                locale={locale === "fr" ? "en" : "fr"}
+                aria-label={t("switchLanguage", { language: locale === "fr" ? t("english") : t("french") })}
+                title={t("switchLanguage", { language: locale === "fr" ? t("english") : t("french") })}
+              >
+                {locale === "fr" ? "EN" : "FR"}
+              </Link>
               <button
                 onClick={theme}
-                aria-label={dark ? "Light theme" : "Dark theme"}
+                aria-label={dark ? t("lightTheme") : t("darkTheme")}
                 className="theme"
               >
                 {dark ? <Sun /> : <Moon />}
               </button>
               <button
                 className="hamburger"
-                aria-label="Navigation"
+                aria-label={t("navigationMenu")}
                 aria-controls="navigation"
                 aria-expanded={menu}
                 onClick={() => setMenu(!menu)}
@@ -267,16 +281,16 @@ export function Site({
               <span />
               Doodly
             </Link>
-            <a href="/license.txt">MIT license</a>
-            <Link href="/styles">Styles</Link>
-            <Link href="/docs">Developer docs</Link>
-            <button onClick={() => setModal("connect")}>MCP server</button>
+            <a href="/license.txt">{t("mitLicense")}</a>
+            <Link href="/styles">{t("styles")}</Link>
+            <Link href="/docs">{t("developerDocs")}</Link>
+            <button onClick={() => setModal("connect")}>{t("mcpServer")}</button>
           </div>
         </footer>
       )}
       {modal && (
         <Modal
-          title={modal === "connect" ? "Connect MCP" : "Search"}
+          title={modal === "connect" ? t("connectMcp") : t("search")}
           close={() => setModal("")}
           variant="site-modal"
         >
@@ -288,23 +302,23 @@ export function Site({
             />
           ) : (
             <>
-              <h2>Search Doodly</h2>
+              <h2>{t("searchDoodly")}</h2>
               <label className="searchbox">
                 <Search size={19} />
                 <input
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Find styles, pages and guides"
-                  aria-label="Search"
+                  placeholder={t("searchPlaceholder")}
+                  aria-label={t("search")}
                 />
               </label>
               <div className="matches">
                 {[
                   ...links,
-                  ["HTTP API", "/docs#api"],
-                  ["JavaScript library", "/docs#javascript"],
-                  ["MCP server", "/docs#mcp"],
+                  [t("httpApi"), "/docs#api"],
+                  [t("javascriptLibrary"), "/docs#javascript"],
+                  [t("mcpServer"), "/docs#mcp"],
                 ]
                   .filter(([name]) =>
                     name.toLowerCase().includes(query.toLowerCase()),
@@ -332,7 +346,7 @@ export function Site({
                     <ArrowRight />
                   </Link>
                 ))}
-                <p>No matches. Try “Ink” or “API”.</p>
+                <p>{t("noMatches")}</p>
               </div>
             </>
           )}
@@ -355,6 +369,7 @@ export function Snippets({
   options: Settings;
   format?: "png" | "svg";
 }) {
+  const t = useTranslations("common");
   const [tab, setTab] = useState<(typeof snippets)[number]>("HTTP API");
   const origin = useOrigin();
   const url = origin + avatarPath(options, format);
@@ -391,7 +406,7 @@ export function Snippets({
       </pre>
       {tab === "JavaScript" && format === "svg" && (
         <Link href="/docs#javascript">
-          Install the local package <Download size={15} />
+          {t("installPackage")} <Download size={15} />
         </Link>
       )}
     </div>

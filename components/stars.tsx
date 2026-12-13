@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 const REPO = "kevinkenfack/doodly";
 let cached: Promise<number | null> | undefined;
@@ -26,6 +27,7 @@ export function format(n: number) {
 }
 
 export default function Stars({ compact = false }: { compact?: boolean }) {
+  const t = useTranslations("common");
   const [stars, setStars] = useState<number | null>(null);
   useEffect(() => {
     let live = true;
@@ -40,12 +42,10 @@ export default function Stars({ compact = false }: { compact?: boolean }) {
       href={"https://github.com/" + REPO}
       target="_blank"
       rel="noreferrer"
-      aria-label={
-        "Star Doodly on GitHub" + (stars !== null ? `, ${stars} stars` : "")
-      }
+      aria-label={t("starProject", { count: stars ?? 0 })}
     >
       <GitHubMark />
-      {!compact && <span>Star</span>}
+      {!compact && <span>{t("star")}</span>}
       <b className={stars === null ? "loading" : ""}>
         <Star size={12} fill="currentColor" />
         {stars === null ? "–" : format(stars)}
