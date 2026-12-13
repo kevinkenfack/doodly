@@ -60,7 +60,7 @@
     "estimated": "estimated trait combinations.",
     "subtitle": "Free avatars for your apps.",
   "nameLabel": "Type your name",
-  "namePlaceholder": "Your name…",
+  "namePlaceholder": "Type your name",
   "seeAvatar": "See my avatar",
     "go": "Go",
     "openStyleAvatar": "Open the {style} avatar for {name} in Playground"
