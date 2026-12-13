@@ -92,7 +92,7 @@ export function Seed({
           value={value}
           onChange={(e) => set(e.target.value)}
           onBlur={() => {
-            if (!value.trim()) set("Nora");
+            if (!value.trim()) set("Kevin Kenfack");
           }}
         />
       </label>
@@ -297,7 +297,7 @@ export function Site({
           {modal === "connect" ? (
             <Connect
               origin={origin}
-              design={settings ?? { style: "folk", seed: "Nora" }}
+              design={settings ?? { style: "folk", seed: "Kevin Kenfack" }}
               copy={copy}
             />
           ) : (
@@ -336,11 +336,11 @@ export function Site({
                     onClick={() => setModal("")}
                     href={playPath({
                       style: s.id,
-                      seed: settings?.seed ?? "Nora",
+                      seed: settings?.seed ?? "Kevin Kenfack",
                     })}
                   >
                     <Graphic
-                      options={{ style: s.id, seed: "Nora", motion: false }}
+                      options={{ style: s.id, seed: "Kevin Kenfack", motion: false }}
                     />
                     {s.name}
                     <ArrowRight />

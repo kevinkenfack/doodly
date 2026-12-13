@@ -75,7 +75,7 @@ export function makeServer(origin = "") {
             animated: s.animated,
             author: s.author,
             license: s.license,
-            preview: origin + avatarPath({ style: s.id, seed: "Nora" }),
+            preview: origin + avatarPath({ style: s.id, seed: "Kevin Kenfack" }),
           })),
       }),
   );

@@ -19,7 +19,7 @@ export default function Details({
   const traitT = useTranslations("playground");
   const locale = useLocale();
   const [name, set] = useState(initial);
-  const options = { style: id, seed: name.trim() || "Nora" };
+  const options = { style: id, seed: name.trim() || "Kevin Kenfack" };
   const traitLabels: Record<string, string> = {
     gender: traitT("traitLabels.gender"),
     hair: traitT("traitLabels.hair"),

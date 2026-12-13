@@ -2,7 +2,7 @@ import { styleIds, type Settings } from "./generate.ts";
 import { dice } from "./illustrations.ts";
 
 export const examples = [
-  "Nora",
+  "Kevin Kenfack",
   "Alex",
   "Aria",
   "Ellis",
@@ -131,6 +131,10 @@ const firstNames = [
   "Evan",
   "Seth",
   "Milo Chen",
+  "Amina Mbarga",
+  "Brice Nguemo",
+  "Chantal Ngono",
+  "Yannick Onana",
 ];
 export function tiles(
   filter: string,

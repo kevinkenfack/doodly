@@ -11,25 +11,25 @@ import css from "./showcase.module.css";
 
 const people = [
   {
-    name: "Nora Diaz",
+    name: "Kevin Kenfack",
     role: "Design lead",
     online: true,
     week: [18, 24, 21, 32, 26, 12, 9],
   },
   {
-    name: "Kai Lee",
+    name: "Amina Mbarga",
     role: "Engineer",
     online: true,
     week: [20, 15, 28, 16, 23, 14, 12],
   },
   {
-    name: "Amir Haddad",
+    name: "Brice Nguemo",
     role: "Engineer",
     online: false,
     week: [9, 22, 14, 11, 19, 14, 8],
   },
   {
-    name: "Cleo Park",
+    name: "Chantal Ngono",
     role: "Product",
     online: true,
     week: [13, 10, 11, 15, 21, 8, 3],

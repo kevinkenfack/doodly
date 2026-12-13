@@ -17,13 +17,13 @@ export default async function Page({
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(await searchParams))
     if (typeof value === "string") query.set(key, value);
-  if (!query.has("seed")) query.set("seed", "Nora");
+  if (!query.has("seed")) query.set("seed", "Kevin Kenfack");
   let initial: Settings;
   let error = "";
   try {
     initial = parseSettings(query.get("style") ?? "folk", query);
   } catch (e) {
-    initial = { style: "folk", seed: "Nora" };
+    initial = { style: "folk", seed: "Kevin Kenfack" };
     error = e instanceof Error ? e.message : "Invalid settings";
   }
   return (

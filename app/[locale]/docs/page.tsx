@@ -40,7 +40,7 @@ const jsExample = `import { createAvatar } from "doodly-avatars";
 
 const svg = createAvatar({
   style: "folk",
-  seed: "Nora",
+  seed: "Kevin Kenfack",
   traits: { glasses: "round" }
 });
 
@@ -117,9 +117,9 @@ export default function Guide() {
   const origin = useOrigin();
   const t = useTranslations("docs");
   const common = useTranslations("common");
-  const [name, setName] = useState("Nora");
+  const [name, setName] = useState("Kevin Kenfack");
   const [style, setStyle] = useState("folk");
-  const settings = { style, seed: name.trim() || "Nora" };
+  const settings = { style, seed: name.trim() || "Kevin Kenfack" };
   const url = origin + avatarPath(settings);
   return (
     <Site settings={settings}>
