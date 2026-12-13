@@ -1,6 +1,7 @@
 "use client";
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, Search } from "lucide-react";
 import { Graphic } from "./site";
 import Stars from "./stars";
@@ -18,13 +19,13 @@ const columns: Settings[][] = Array.from({ length: COLUMNS }, (_, c) =>
     motion: false,
   })),
 );
-const links = [
-  ["Gallery", "/gallery"],
-  ["Showcase", "/showcase"],
-  ["Playground", "/playground"],
-  ["Styles", "/styles"],
-  ["Docs", "/docs"],
-];
+const linkKeys = [
+  ["gallery", "/gallery"],
+  ["showcase", "/showcase"],
+  ["playground", "/playground"],
+  ["styles", "/styles"],
+  ["docs", "/docs"],
+] as const;
 
 const Wall = memo(function Wall() {
   const wall = useRef<HTMLDivElement>(null);
@@ -94,6 +95,7 @@ const Wall = memo(function Wall() {
 
 const TOTAL = faceCount();
 function Count() {
+  const locale = useLocale();
   const [value, setValue] = useState(0);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -103,7 +105,7 @@ function Count() {
     let frame = 0;
     const start = performance.now();
     const step = (now: number) => {
-      const t = Math.min(1, (now - start) / 1800);
+      const t = Math.max(0, Math.min(1, (now - start) / 1800));
       setValue(Math.round(TOTAL * (1 - Math.pow(2, -10 * t))));
       if (t < 1) frame = requestAnimationFrame(step);
       else setValue(TOTAL);
@@ -112,8 +114,8 @@ function Count() {
     return () => cancelAnimationFrame(frame);
   }, []);
   return (
-    <b className="hero-count" aria-label={TOTAL.toLocaleString("en-US")}>
-      {value.toLocaleString("en-US")}
+    <b className="hero-count" aria-label={TOTAL.toLocaleString(locale)}>
+      {value.toLocaleString(locale)}
     </b>
   );
 }
@@ -128,6 +130,10 @@ export default function Hero({
   onGo: () => void;
 }) {
   const seed = name.trim();
+  const locale = useLocale();
+  const t = useTranslations("home");
+  const common = useTranslations("common");
+  const links = linkKeys.map(([key, href]) => [common(key), href] as const);
   return (
     <section className={"hero" + (seed ? " typing" : "")}>
       <Wall />
@@ -136,8 +142,7 @@ export default function Hero({
         <span className="hero-logo" />
         <h1>Doodly</h1>
         <p>
-          <Count /> estimated trait combinations.{" "}
-          <span>Free avatars for your apps.</span>
+          <Count /> {t("estimated")} <span>{t("subtitle")}</span>
         </p>
         <form
           className="hero-search"
@@ -148,23 +153,26 @@ export default function Hero({
         >
           <Search size={19} />
           <input
-            placeholder="Type your name…"
+            placeholder={t("namePlaceholder")}
             value={name}
             maxLength={120}
             onChange={(e) => setName(e.target.value)}
-            aria-label="Type your name"
+            aria-label={t("nameLabel")}
           />
           <button>
-            <span className="hero-long">See my avatar</span>
-            <span className="hero-short">Go</span>
+            <span className="hero-long">{t("seeAvatar")}</span>
+            <span className="hero-short">{t("go")}</span>
           </button>
         </form>
         <div className="hero-foot">
           <nav
             className="hero-links"
-            aria-label="Explore Doodly"
+            aria-label={t("explore")}
             inert={!!seed}
           >
+            <Link className="hero-locale" href="/" locale={locale === "fr" ? "en" : "fr"}>
+              {locale === "fr" ? "EN" : "FR"}
+            </Link>
             {links.map(([label, href]) => (
               <Link key={href} href={href}>
                 {label}
@@ -182,7 +190,7 @@ export default function Hero({
                   className="hero-card"
                   style={{ animationDelay: i * 70 + "ms" }}
                   href={playPath({ style, seed })}
-                  aria-label={`Open the ${style === "folk" ? "Folks" : "Ink"} avatar for ${seed} in Playground`}
+                  aria-label={t("openStyleAvatar", { style: style === "folk" ? "Folks" : "Ink", name: seed })}
                 >
                   <span className="hero-card-face">
                     <Graphic

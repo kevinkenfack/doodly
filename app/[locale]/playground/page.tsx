@@ -1,7 +1,14 @@
 import Playground from "@/components/playground";
 import { parseSettings, type Settings } from "@/lib/generate";
 
-export const metadata = { title: "Playground · Doodly" };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  return { title: `${locale === "fr" ? "Studio" : "Playground"} · Doodly` };
+}
 export default async function Page({
   searchParams,
 }: {

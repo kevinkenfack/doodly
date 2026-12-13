@@ -1,5 +1,6 @@
 "use client";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useState, type CSSProperties } from "react";
 import {
   ArrowDownToLine,
@@ -81,18 +82,20 @@ function Palette({
   background?: string;
   change: (value?: string) => void;
 }) {
+  const common = useTranslations("common");
+  const t = useTranslations("playground");
   const colors = [...paper, "transparent"];
   const value = background?.toLowerCase();
   const custom = value && !colors.includes(value);
   return (
     <div>
       <div className={css.label}>
-        Background
+        {common("background")}
         <button type="button" disabled={!value} onClick={() => change()}>
-          {value ? "Reset" : "Auto"}
+          {value ? common("reset") : common("auto")}
         </button>
       </div>
-      <div className={css.palette} role="group" aria-label="Background color">
+      <div className={css.palette} role="group" aria-label={common("background")}>
         {colors.map((color) => (
           <button
             type="button"
@@ -109,7 +112,7 @@ function Palette({
         ))}
         <label
           className={css.custom}
-          title={custom ? value : "Custom background"}
+          title={custom ? value : t("customBackground")}
           data-picked={custom}
           style={custom ? { background: value } : undefined}
         >
@@ -117,7 +120,7 @@ function Palette({
           <input
             type="color"
             value={value && value !== "transparent" ? value : "#6455f5"}
-            aria-label="Custom background"
+            aria-label={t("customBackground")}
             onChange={(e) => change(e.target.value)}
           />
         </label>
@@ -136,6 +139,46 @@ export default function Playground({
   error: string;
 }) {
   const origin = useOrigin();
+  const t = useTranslations("playground");
+  const common = useTranslations("common");
+  const traitLabels: Record<string, string> = {
+    gender: t("traitLabels.gender"),
+    hair: t("traitLabels.hair"),
+    glasses: t("traitLabels.glasses"),
+    mouth: t("traitLabels.mouth"),
+    extra: t("traitLabels.extra"),
+  };
+  const optionLabels: Record<string, string> = {
+    feminine: t("optionLabels.feminine"),
+    masculine: t("optionLabels.masculine"),
+    waves: t("optionLabels.waves"),
+    curls: t("optionLabels.curls"),
+    bob: t("optionLabels.bob"),
+    bun: t("optionLabels.bun"),
+    crop: t("optionLabels.crop"),
+    long: t("optionLabels.long"),
+    beanie: t("optionLabels.beanie"),
+    coils: t("optionLabels.coils"),
+    bald: t("optionLabels.bald"),
+    scarf: t("optionLabels.scarf"),
+    spiky: t("optionLabels.spiky"),
+    mohawk: t("optionLabels.mohawk"),
+    ponytail: t("optionLabels.ponytail"),
+    afro: t("optionLabels.afro"),
+    none: t("optionLabels.none"),
+    round: t("optionLabels.round"),
+    square: t("optionLabels.square"),
+    shades: t("optionLabels.shades"),
+    smile: t("optionLabels.smile"),
+    grin: t("optionLabels.grin"),
+    calm: t("optionLabels.calm"),
+    laugh: t("optionLabels.laugh"),
+    smirk: t("optionLabels.smirk"),
+    wow: t("optionLabels.wow"),
+    headphones: t("optionLabels.headphones"),
+    flower: t("optionLabels.flower"),
+    sparkle: t("optionLabels.sparkle"),
+  };
   const [warning, warn] = useState(error);
   const [draft, setDraft] = useState(initial);
   const [format, setFormat] = useState<Format>(initialFormat);
@@ -158,10 +201,10 @@ export default function Playground({
   const image = avatarPath(preview, format);
   const animationLabel =
     format === "png"
-      ? "Animation is available for SVG"
+      ? t("animationAvailable")
       : motion
-        ? "Pause animation"
-        : "Play animation";
+        ? t("pauseAnimation")
+        : t("playAnimation");
 
   function edit(patch: Partial<Settings>) {
     warn("");
@@ -189,26 +232,26 @@ export default function Playground({
     <Site settings={options}>
       <div className="wide page-body">
         <div className="page-top">
-          <h1>Playground</h1>
+          <h1>{t("title")}</h1>
           <div className={css.headActions}>
             <button
               type="button"
               className={css.reset}
-              aria-label="Reset settings"
-              title="Reset settings"
+              aria-label={t("resetSettings")}
+              title={t("resetSettings")}
               onClick={reset}
             >
               <RotateCcw />
             </button>
-            <CopyButton label="Copy link" value={editLink} />
+            <CopyButton label={common("copyLink")} value={editLink} />
             <a className="act primary" href={image + "&download=1"} download>
-              <ArrowDownToLine size={17} /> Download {format.toUpperCase()}
+              <ArrowDownToLine size={17} /> {t("download", { format: format.toUpperCase() })}
             </a>
           </div>
         </div>
         {warning && (
           <p className={css.warning} role="alert">
-            Couldn’t load that design. {warning} Showing the default instead.
+            {t("warning", { error: warning })}
           </p>
         )}
         <div className={css.editor}>
@@ -218,8 +261,8 @@ export default function Playground({
                 type="button"
                 aria-pressed={flip}
                 onClick={() => edit({ flip: !flip })}
-                aria-label="Flip horizontally"
-                title="Flip horizontally"
+                aria-label={t("flip")}
+                title={t("flip")}
               >
                 <FlipHorizontal />
               </button>
@@ -240,13 +283,13 @@ export default function Playground({
               className={css.variations}
               data-shape={shape}
               role="group"
-              aria-label="Example names"
+              aria-label={t("examples")}
             >
               {examples.slice(0, 7).map((name) => (
                 <button
                   key={name}
                   type="button"
-                  aria-label={"Use seed " + name}
+                  aria-label={t("useSeed", { name })}
                   aria-pressed={options.seed === name}
                   title={name}
                   onClick={() => edit({ seed: name })}
@@ -258,7 +301,7 @@ export default function Playground({
               ))}
             </div>
           </div>
-          <aside className={css.tuning} aria-label="Avatar settings">
+          <aside className={css.tuning} aria-label={t("avatarSettings")}>
             <Seed value={draft.seed} set={(seed) => edit({ seed })} />
             <div className="avatar-toolbar">
               <StyleSwitch
@@ -273,16 +316,16 @@ export default function Playground({
             <div className={css.traits}>
               {Object.entries(info.options).map(([key, list]) => (
                 <label key={key}>
-                  {key}
+                  {traitLabels[key] ?? key}
                   <span className={css.field}>
                     <select
                       value={traits[key] ?? ""}
                       onChange={(e) => trait(key, e.target.value)}
                     >
-                      <option value="">Auto</option>
+                      <option value="">{common("auto")}</option>
                       {list.map((val) => (
                         <option value={val} key={val}>
-                          {val}
+                          {optionLabels[val] ?? val}
                         </option>
                       ))}
                     </select>
@@ -297,7 +340,7 @@ export default function Playground({
             />
             <div className={css.ranges}>
               <Slider
-                label="Scale"
+                label={common("scale")}
                 min={50}
                 max={150}
                 unit="%"
@@ -305,7 +348,7 @@ export default function Playground({
                 change={(scale) => edit({ scale })}
               />
               <Slider
-                label="Rotate"
+                label={common("rotate")}
                 min={-180}
                 max={180}
                 unit="°"
@@ -314,7 +357,7 @@ export default function Playground({
               />
             </div>
             <div className={css.export}>
-              <div className="choice-group" role="group" aria-label="Format">
+              <div className="choice-group" role="group" aria-label={common("format")}>
                 {(["svg", "png"] as const).map((f) => (
                   <button
                     type="button"
@@ -327,7 +370,7 @@ export default function Playground({
                 ))}
               </div>
               <label className={css.size}>
-                Size
+                {common("size")}
                 <span className={css.field}>
                   <select
                     value={size}
@@ -349,11 +392,11 @@ export default function Playground({
         </div>
         <details className={css.code}>
           <summary>
-            <CodeXml size={18} /> Code &amp; links <ChevronDown size={16} />
+            <CodeXml size={18} /> {t("codeLinks")} <ChevronDown size={16} />
           </summary>
           <Snippets options={preview} format={format} />
           <div className={css.codeLinks}>
-            <CopyButton label="Copy SVG" value={createAvatar(preview)} />
+            <CopyButton label={common("copySvg")} value={createAvatar(preview)} />
             <a
               href={avatarPath(preview, "json")}
               target="_blank"
@@ -362,14 +405,14 @@ export default function Playground({
               JSON <ArrowUpRight size={15} />
             </a>
             <button onClick={share} type="button">
-              Share or open <Share2 size={15} />
+              {t("shareOrOpen")} <Share2 size={15} />
             </button>
             <Link
               href={
                 "/styles/" + style + "?seed=" + encodeURIComponent(options.seed)
               }
             >
-              About {info.name} <ArrowUpRight size={15} />
+              {t("about", { style: info.name })} <ArrowUpRight size={15} />
             </Link>
           </div>
         </details>

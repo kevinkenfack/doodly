@@ -2,6 +2,7 @@ import type { Settings } from "@/lib/generate";
 import { useState } from "react";
 import { Activity, Check, Copy, LoaderCircle } from "lucide-react";
 import { McpMark } from "./ui";
+import { useTranslations } from "next-intl";
 
 type Props = {
   design: Settings;
@@ -26,14 +27,15 @@ function CodeBlock({ value, copy }: { value: string; copy: Props["copy"] }) {
   );
 }
 export function Connect({ origin, copy, design }: Props) {
-  const [tab, setTab] = useState("Endpoint");
+  const t = useTranslations("connect");
+  const [tab, setTab] = useState(t("endpoint"));
   const [status, setStatus] = useState("idle");
   const [toolCount, setToolCount] = useState(0);
   const url = origin + "/api/mcp";
   const examples: Record<string, string> = {
-    Endpoint: url,
-    Codex: `[mcp_servers.doodly]\nurl = "${url}"`,
-    JSON: JSON.stringify({ mcpServers: { doodly: { url } } }, null, 2),
+    [t("endpoint")]: url,
+    [t("codex")]: `[mcp_servers.doodly]\nurl = "${url}"`,
+    [t("json")]: JSON.stringify({ mcpServers: { doodly: { url } } }, null, 2),
   };
   async function test() {
     setStatus("pending");
@@ -70,11 +72,10 @@ export function Connect({ origin, copy, design }: Props) {
     <>
       <h2>
         <McpMark size={26} />
-        Connect MCP
+        {t("title")}
       </h2>
       <p>
-        Generate Folks and Ink avatars from any name. Keep this server running
-        while you use the tools.
+        {t("description")}
       </p>
       <div className="segments">
         {Object.keys(examples).map((t) => (
@@ -84,11 +85,11 @@ export function Connect({ origin, copy, design }: Props) {
         ))}
       </div>
       <p className="caption">
-        {tab === "Endpoint"
-          ? "Add this Streamable HTTP URL in your MCP client."
-          : tab === "Codex"
-            ? "Add this entry to your Codex config.toml."
-            : "Merge this server into your client's MCP configuration."}
+        {tab === t("endpoint")
+          ? t("endpointHint")
+          : tab === t("codex")
+            ? t("codexHint")
+            : t("jsonHint")}
       </p>
       <CodeBlock value={examples[tab]} copy={copy} />
       <button
@@ -105,27 +106,24 @@ export function Connect({ origin, copy, design }: Props) {
         )}
         {
           {
-            idle: "Test connection",
-            pending: "Connecting…",
-            ok: `Connected · ${toolCount} tools`,
-            failed: "Retry connection",
+            idle: t("test"),
+            pending: t("connecting"),
+            ok: t("connected", { count: toolCount }),
+            failed: t("retry"),
           }[status]
         }
       </button>
       {status === "failed" && (
         <p role="alert">
-          Couldn’t reach the MCP server. Check that the app is still running.
+          {t("failed")}
         </p>
       )}
       <hr />
-      <h3>Try your current design</h3>
-      <p>
-        Copy a prompt to recreate this avatar in your assistant, or make a
-        team with <code>generate_avatar_set</code>.
-      </p>
-      <button className="button" onClick={() => copy(prompt, "Prompt copied")}>
+      <h3>{t("tryDesign")}</h3>
+      <p>{t("promptBody")}</p>
+      <button className="button" onClick={() => copy(prompt, t("promptCopied"))}>
         <Copy />
-        Copy prompt
+        {t("copyPrompt")}
       </button>
     </>
   );
