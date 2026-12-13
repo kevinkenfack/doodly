@@ -4,11 +4,37 @@ import "@fontsource/cascadia-code/400.css";
 import "./globals.css";
 import "./site.css";
 
+const title = "Doodly — Open Source Avatar Generator & API";
+const description =
+  "Generate consistent avatars from a name or ID. Explore styles, use the HTTP API, install the JavaScript library or connect your MCP client.";
+
 export const metadata: Metadata = {
-  title: "Doodly — Open Source Avatar Generator & API",
-  description:
-    "Generate consistent avatars from a name or ID. Explore styles, use the HTTP API, install the JavaScript library or connect your MCP client.",
+  title,
+  description,
+  metadataBase: new URL("https://doodly-nine.vercel.app"),
+  openGraph: {
+    title,
+    description,
+    url: "https://doodly-nine.vercel.app",
+    siteName: "Doodly",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1230,
+        height: 630,
+        alt: "Doodly — Free avatars for your apps",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/og-image.png"],
+  },
 };
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
